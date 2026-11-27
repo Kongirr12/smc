@@ -3,7 +3,17 @@
 รายการบันทึกการปรับปรุง พัฒนาฟีเจอร์ และแก้ไขปัญหาของระบบ **MHC Smart School**  
 สำหรับรายละเอียดเชิงลึกของแต่ละเวอร์ชัน สามารถอ่านได้ในโฟลเดอร์ [`version_history/`](./version_history/README.md)
 
-## [v3.3.57] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+## [v3.3.58] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+### 🧹 ถอดระบบ LINE OA ที่ไม่ได้ใช้งานออกทั้งหมด (Reduce Attack Surface & Faster Load)
+- **ฝั่ง Frontend:**
+  - ลบไฟล์ `js_line_oa.js` และถอดออกจาก [index.html](index.html) และ [sw.js](sw.js) ลดไฟล์ที่ต้องโหลดและแคชลง 1 ไฟล์
+- **ฝั่ง Backend ([code.gs](code.gs)):**
+  - ถอด Part 6 (LINE OA Messaging API), ฟังก์ชัน `UrlFetchApp` ส่งข้อความ, API Endpoints (`getLineSettings`, `saveLineSettings`, `getLineOAConfig`, `saveLineOAConfig`, `sendBroadcast`, `getLineMessages`, `testLineNotify`) และ Hook แจ้งเตือนหลังการบันทึกเช็คชื่อ/การเงิน/อนุมัติ/ปฏิทินออกทั้งหมด ทำให้บันทึกข้อมูลเร็วขึ้นและปิดช่องทางความเสี่ยงเกี่ยวกับ Token ภายนอกอย่างถาวร (ไม่กระทบข้อมูลในชีตใด ๆ)
+- **PWA Service Worker:** อัปเดต Cache Name เป็น `mhc-smart-school-v3.3.58` พร้อมอัปเดต Query String `?v=3.3.58` ใน `index.html`
+
+---
+
+## [v3.3.57] - 2026-11-27
 ### 🔐 ยกระดับความปลอดภัยระยะที่ 1 (Phase 1 Security Hardening — ไม่กระทบข้อมูลเดิมใน Sheets)
 - **ปิดการเปิดเผยรหัสผ่านบนหน้าเว็บสาธารณะและลบรหัสผ่านสำรองแบบ Hardcode:**
   - ลบปุ่มกรอกรหัสผ่านผู้บริหารอัตโนมัติ (`quickFillLogin`) ออกจากหน้าล็อกอิน ([index.html](index.html), [js1.js](js1.js))

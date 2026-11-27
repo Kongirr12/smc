@@ -1,11 +1,11 @@
 /* ============================================================
  *  MHC Smart School — Service Worker (PWA & Offline Cache)
  *  โรงเรียนมหาชัยพิทยาคาร | ผู้จัดทำ: ครูก้องนที อุ่นเจริญ
- *  Version: 3.3.57
+ *  Version: 3.3.58
  *  Strategy: Network-First for App Code, Cache-First for Assets
  * ============================================================ */
 
-const CACHE_NAME = 'mhc-smart-school-v3.3.57';
+const CACHE_NAME = 'mhc-smart-school-v3.3.58';
 
 const PRECACHE_ASSETS = [
   './',
@@ -27,7 +27,6 @@ const PRECACHE_ASSETS = [
   'js_behavior.js',
   'js_student_card.js',
   'js_qr_attendance.js',
-  'js_line_oa.js',
   'js_manual.js',
   'js_templates.js',
   'favicon.ico',
