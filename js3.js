@@ -5791,13 +5791,15 @@ function printPP5() {
   const sem  = AcademicState.currentSubjectSem || document.getElementById('grSem')?.value || '';
   const classroom = document.getElementById('grClassroom') ? document.getElementById('grClassroom').value : '';
   const subjName = AcademicState.currentSubject.name || AcademicState.currentSubject.code || '';
-  const directUrl = `${GAS_URL}?action=printPP5&subject_id=${encodeURIComponent(AcademicState.currentSubject.id)}&year=${encodeURIComponent(year)}&sem=${encodeURIComponent(sem)}&classroom=${encodeURIComponent(classroom)}&token=${encodeURIComponent(APP.token)}`;
 
   showLoading('กำลังเตรียมเอกสาร...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printPP5&subject_id=${encodeURIComponent(AcademicState.currentSubject.id)}&year=${encodeURIComponent(year)}&sem=${encodeURIComponent(sem)}&classroom=${encodeURIComponent(classroom)}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, `แบบบันทึกผลการเรียน ปพ.5 - ${subjName}`, directUrl);
     })
     .withFailureHandler(err => { hideLoading(); showToast('error', err.message || err); })
@@ -5957,13 +5959,15 @@ function viewGPA(studentId) {
 function printPP6(studentId) {
   const year = document.getElementById('gpaYear')?.value || '';
   const sem  = document.getElementById('gpaSem')?.value || '';
-  const directUrl = `${GAS_URL}?action=printPP6&student_id=${encodeURIComponent(studentId)}&year=${encodeURIComponent(year)}&sem=${encodeURIComponent(sem)}&token=${encodeURIComponent(APP.token)}`;
 
   showLoading('กำลังเตรียมเอกสาร...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printPP6&student_id=${encodeURIComponent(studentId)}&year=${encodeURIComponent(year)}&sem=${encodeURIComponent(sem)}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, 'แบบรายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล ปพ.6', directUrl);
     })
     .withFailureHandler(err => { hideLoading(); showToast('error', err.message || err); })
@@ -6313,12 +6317,14 @@ function deleteTransactionConfirm(id) {
 }
 
 function printReceipt(transactionId) {
-  const directUrl = `${GAS_URL}?action=printReceipt&transaction_id=${encodeURIComponent(transactionId)}&token=${encodeURIComponent(APP.token)}`;
   showLoading('กำลังเตรียมใบเสร็จ...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printReceipt&transaction_id=${encodeURIComponent(transactionId)}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, 'ใบเสร็จรับเงิน', directUrl);
     })
     .withFailureHandler(err => { hideLoading(); showToast('error', err.message || err); })

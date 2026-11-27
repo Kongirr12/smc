@@ -549,7 +549,7 @@ function renderOnlineUsersTab() {
 
         ${!isMe ? `
           <button class="btn btn-sm flex-shrink-0 px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1"
-            onclick="switchChatConversation('${u.id}', '${escapeHTML(u.name)}', '${escapeHTML(u.position||'')}', '${escapeHTML(u.avatar||'')}', ${u.isOnline}, ${isDir})">
+            data-uid="${escapeHTML(u.id)}" onclick="openChatWithUserById(this.dataset.uid)">
             <i class='bx bxs-chat text-xs'></i>
             <span>แชท</span>
           </button>
@@ -604,7 +604,7 @@ function renderContactsTab(filterQuery = '') {
       const isDir = u.isDirector || (u.position && u.position.includes('ผู้อำนวยการ')) || u.name.includes('อธิการ');
       html += `
         <div class="p-2.5 hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 cursor-pointer"
-          onclick="switchChatConversation('${u.id}', '${escapeHTML(u.name)}', '${escapeHTML(u.position||'')}', '${escapeHTML(u.avatar||'')}', ${u.isOnline}, ${isDir})">
+          data-uid="${escapeHTML(u.id)}" onclick="openChatWithUserById(this.dataset.uid)">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="relative flex-shrink-0">
               ${getChatAvatarHtml(u, 'w-9 h-9', 'text-xs')}
@@ -627,6 +627,19 @@ function renderContactsTab(filterQuery = '') {
   html += `</div>`;
   container.innerHTML = html;
 }
+
+/* ─── เปิดห้องแชทจาก User ID อย่างปลอดภัย (ป้องกัน inline onclick XSS) ─── */
+function openChatWithUserById(uid) {
+  if (!uid || uid === 'all') {
+    return switchChatConversation('all', 'ห้องสนทนารวมครู MHC', 'โรงเรียนมหาชัยพิทยาคาร', '', true, false);
+  }
+  const users = deduplicateChatUsers(APP_CHAT.onlineUsers || []);
+  const u = users.find(x => String(x.id) === String(uid));
+  if (!u) return;
+  const isDir = !!(u.isDirector || (u.position && u.position.includes('ผู้อำนวยการ')) || (u.name && u.name.includes('อธิการ')));
+  switchChatConversation(u.id, u.name || '', u.position || '', u.avatar || '', !!u.isOnline, isDir);
+}
+window.openChatWithUserById = openChatWithUserById;
 
 /* ─── สลับแท็บใน Floating Messenger ──────────────────────────────── */
 function switchFloatingTab(tab) {
@@ -1104,7 +1117,7 @@ function renderFullPageContacts(filterQuery = '') {
 
     html += `
       <div class="p-3 hover:bg-slate-100/80 transition-all cursor-pointer flex items-center justify-between gap-2.5 ${isSelected ? 'bg-indigo-50/90 border-l-4 border-indigo-600 font-bold' : (u.isOnline ? 'bg-emerald-50/15' : 'bg-white')}"
-        onclick="switchChatConversation('${u.id}', '${escapeHTML(u.name)}', '${escapeHTML(u.position||'')}', '${escapeHTML(u.avatar||'')}', ${u.isOnline}, ${isDir})">
+        data-uid="${escapeHTML(u.id)}" onclick="openChatWithUserById(this.dataset.uid)">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="relative flex-shrink-0">
             ${getChatAvatarHtml(u, 'w-9 h-9', 'text-xs')}

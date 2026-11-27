@@ -193,6 +193,15 @@ function doLogout() {
 /* ============================================================
  *  Enter App
  * ============================================================ */
+function sanitizeSafeUrl(url, allowDataImage = false) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim().replace(/[\u0000-\u001F\u007F]/g, '');
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (allowDataImage && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(trimmed)) return trimmed;
+  return '';
+}
+window.sanitizeSafeUrl = sanitizeSafeUrl;
+
 function enterApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appLayout').style.display   = 'flex';
@@ -205,13 +214,14 @@ function enterApp() {
       if (el) el.textContent = config.school_name;
       localStorage.setItem('cached_school_name', config.school_name);
     }
-    if (config.school_logo) {
-      localStorage.setItem('cached_school_logo', config.school_logo);
+    const safeLogo = sanitizeSafeUrl(config.school_logo, true);
+    if (safeLogo) {
+      localStorage.setItem('cached_school_logo', safeLogo);
       
       const logoBox = document.getElementById('logoBoxSidebar');
       if (logoBox) {
         logoBox.classList.add('has-image');
-        logoBox.innerHTML = `<img src="${config.school_logo}" 
+        logoBox.innerHTML = `<img src="${escapeHTML(safeLogo)}" 
              onerror="handleLogoError(this, 'sidebarLogoIcon', 'logoBoxSidebar')"
              style="max-height:100%; max-width:100%; border-radius:8px; object-fit:contain;">
         <i class='bx bxs-graduation' id="sidebarLogoIcon" style="display:none;"></i>`;
@@ -231,8 +241,9 @@ function enterApp() {
 
   const av = document.getElementById('sidebarAvatar');
   if (av) {
-    if (APP.user.avatar) {
-      av.style.backgroundImage = 'url(' + APP.user.avatar + ')';
+    const safeAvatar = sanitizeSafeUrl(APP.user.avatar, true);
+    if (safeAvatar) {
+      av.style.backgroundImage = 'url("' + safeAvatar.replace(/"/g, '%22') + '")';
       av.textContent = '';
     } else {
       av.textContent = (APP.user.name || APP.user.username || 'U').charAt(0).toUpperCase();
@@ -2529,11 +2540,12 @@ function renderExtSgs(container) {
  * ============================================================ */
 function renderExtOnesqa(container) {
   const defaultUrl = 'https://script.google.com/macros/s/AKfycbxWs6-uJg1ACRW6Zyek5li5pjFu5ZHY6Ya4NaRJvu6Bh4KRJWA8EkyLrJRhjDcebalt5A/exec';
-  let savedUrl = localStorage.getItem('MHC_ONESQA_URL');
-  if (!savedUrl || savedUrl.includes('AKfycby-VtmQLws5CpY0xOTfyhRm1rYZKAjUyvH69t4dR72MArXGYbb2uYZA_uLfR3i0hnPm') || savedUrl.includes('AKfycbzuXHycE0lUzam6f5syPKmhgoET9QVrxe5vUpuRGqMQB6yYUIsPQdP4vrfEj9JT2RJL5Q')) {
+  let savedUrl = sanitizeSafeUrl(localStorage.getItem('MHC_ONESQA_URL'), false);
+  if (!savedUrl || !/^https:\/\//i.test(savedUrl) || savedUrl.includes('AKfycby-VtmQLws5CpY0xOTfyhRm1rYZKAjUyvH69t4dR72MArXGYbb2uYZA_uLfR3i0hnPm') || savedUrl.includes('AKfycbzuXHycE0lUzam6f5syPKmhgoET9QVrxe5vUpuRGqMQB6yYUIsPQdP4vrfEj9JT2RJL5Q')) {
     savedUrl = defaultUrl;
     localStorage.setItem('MHC_ONESQA_URL', defaultUrl);
   }
+  const safeSavedUrl = escapeHTML(savedUrl);
 
   const uniqueId = 'onesqa_' + Math.random().toString(36).substring(2, 9);
   const frameId = 'onesqaFrame';
@@ -2589,7 +2601,7 @@ function renderExtOnesqa(container) {
           </button>
 
           <!-- Open in New Tab -->
-          <a href="${savedUrl}" target="_blank" rel="noopener noreferrer" class="btn-ext-tool btn-ext-link" title="เปิดในแท็บใหม่">
+          <a href="${safeSavedUrl}" target="_blank" rel="noopener noreferrer" class="btn-ext-tool btn-ext-link" title="เปิดในแท็บใหม่">
             <i class='bx bx-link-external text-base'></i>
             <span class="hide-mobile">เปิดแท็บใหม่</span>
           </a>
@@ -2598,7 +2610,7 @@ function renderExtOnesqa(container) {
 
       <div class="ext-iframe-body">
         <iframe id="${frameId}" 
-                src="${savedUrl}" 
+                src="${safeSavedUrl}" 
                 class="ext-iframe-element" 
                 title="ระบบงานประกันคุณภาพภายนอก สมศ."
                 allow="camera; microphone; geolocation; clipboard-read; clipboard-write; autoplay; fullscreen;"
@@ -2619,8 +2631,19 @@ function refreshExtOnesqa() {
 }
 
 function setExtOnesqaUrl() {
-  const defaultUrl = 'https://script.google.com/macros/s/AKfycbzuXHycE0lUzam6f5syPKmhgoET9QVrxe5vUpuRGqMQB6yYUIsPQdP4vrfEj9JT2RJL5Q/exec';
-  const current = localStorage.getItem('MHC_ONESQA_URL') || defaultUrl;
+  const defaultUrl = 'https://script.google.com/macros/s/AKfycbxWs6-uJg1ACRW6Zyek5li5pjFu5ZHY6Ya4NaRJvu6Bh4KRJWA8EkyLrJRhjDcebalt5A/exec';
+  const current = sanitizeSafeUrl(localStorage.getItem('MHC_ONESQA_URL'), false) || defaultUrl;
+  const applyValidUrl = (raw) => {
+    const clean = String(raw || '').trim();
+    if (!/^https:\/\//i.test(clean)) {
+      if (typeof showToast === 'function') showToast('error', 'กรุณาระบุ URL ที่ขึ้นต้นด้วย https:// เท่านั้น');
+      return false;
+    }
+    localStorage.setItem('MHC_ONESQA_URL', clean);
+    const f = document.getElementById('onesqaFrame');
+    if (f) f.src = clean;
+    return true;
+  };
   if (typeof Swal !== 'undefined') {
     Swal.fire({
       title: 'ตั้งค่า Google Apps Script Web App URL',
@@ -2631,20 +2654,13 @@ function setExtOnesqaUrl() {
       confirmButtonText: 'บันทึก',
       cancelButtonText: 'ยกเลิก'
     }).then(res => {
-      if (res.isConfirmed && res.value) {
-        localStorage.setItem('MHC_ONESQA_URL', res.value.trim());
-        const f = document.getElementById('onesqaFrame');
-        if (f) f.src = res.value.trim();
+      if (res.isConfirmed && res.value && applyValidUrl(res.value)) {
         Swal.fire({ icon: 'success', title: 'บันทึก URL เรียบร้อยแล้ว', timer: 1500, showConfirmButton: false });
       }
     });
   } else {
-    const next = prompt('ใส่ URL Web App ของระบบ สมศ.:', current);
-    if (next) {
-      localStorage.setItem('MHC_ONESQA_URL', next.trim());
-      const f = document.getElementById('onesqaFrame');
-      if (f) f.src = next.trim();
-    }
+    const next = prompt('ใส่ URL Web App ของระบบ สมศ. (https://...):', current);
+    if (next) applyValidUrl(next);
   }
 }
 

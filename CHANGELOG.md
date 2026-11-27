@@ -3,7 +3,27 @@
 รายการบันทึกการปรับปรุง พัฒนาฟีเจอร์ และแก้ไขปัญหาของระบบ **MHC Smart School**  
 สำหรับรายละเอียดเชิงลึกของแต่ละเวอร์ชัน สามารถอ่านได้ในโฟลเดอร์ [`version_history/`](./version_history/README.md)
 
-## [v3.3.58] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+## [v3.3.59] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+### 🛡️ ยกระดับความปลอดภัยระยะที่ 2 (Phase 2 Defense-in-Depth — ไม่กระทบข้อมูลเดิมใน Sheets)
+- **คุมสิทธิ์ RBAC ฝั่ง Backend รายโมดูล (`_requireModuleEdit_` ใน `code.gs`):**
+  - ล็อกสิทธิ์การแก้ไขข้อมูลบุคลากร (`savePersonnel`, `importPersonnelCSV`, `syncPersonnelWithUsers`) เฉพาะผู้บริหาร/แอดมิน (`admin`, `director`, `deputy`)
+  - ล็อกสิทธิ์การบันทึกข้อมูลการเงิน (`saveTransaction`), สารบรรณ (`saveDocument`), และงานทะเบียน (`saveRegistration`) ตามบทบาทและฝ่าย/กลุ่มงานให้ตรงกับฝั่ง Frontend
+  - ใน `exportData()`: จำกัดการส่งออกข้อมูลบุคลากรเฉพาะผู้บริหาร/เจ้าหน้าที่ และปิดบังเลขบัตรประชาชนนักเรียน (`x-xxxx-xxxxx-XX-X`) อัตโนมัติสำหรับครูทั่วไปที่ไม่ได้สังกัดฝ่ายทะเบียน/วัดผล/วิชาการ
+- **ป้องกันการเดารหัสผ่าน (Rate Limit) + Token แบบ UUID + ล้าง Session ทันทีเมื่อปิดบัญชี:**
+  - เพิ่ม Brute-force Rate Limiting ใน `login()` ผ่าน `CacheService` (ล็อกชั่วคราว 10 นาทีหากกรอกผิดเกิน 5 ครั้ง)
+  - เปลี่ยนการสร้าง Session Token ใหม่เป็น `Utilities.getUuid() + '-' + Utilities.getUuid()` (ปลอดภัยกว่า `Math.random()`)
+  - เพิ่ม `revokeUserSessions_()` ลบ Session และเคลียร์แคช `fast_sess_` ทันทีเมื่อ Admin ปิดบัญชี (`toggleUserActive`), ลบผู้ใช้ (`deleteUser`), รีเซ็ตรหัสผ่าน (`adminResetPassword`), แก้ไขรหัส/สถานะ (`saveUser`), หรือเปลี่ยนรหัสผ่านเอง (`changeOwnPassword`)
+- **เปลี่ยนลิงก์สั่งพิมพ์เป็น Print Ticket ระยะสั้นแทน Session Token (`ticket` อายุ 180 วินาที):**
+  - เพิ่ม `_createPrintTicket_()` และ `_resolveDoGetAuth_()` ใน `code.gs` พร้อมอัปเดตฟังก์ชันพิมพ์เอกสารทั้งหมดใน [js3.js](js3.js) และ [js_schedule.js](js_schedule.js) เพื่อไม่แนบ Session Token หลักค้างไว้ใน URL/Browser History
+- **เสริมป้องกัน XSS / URL Injection / Security Meta Headers ฝั่ง Frontend:**
+  - เพิ่ม `sanitizeSafeUrl()` ตรวจสอบ protocol (`https://` / `data:image/`) สำหรับโลโก้, รูปโปรไฟล์, และ URL ระบบ สมศ. ใน [js1.js](js1.js)
+  - ปรับปุ่มเลือกห้องแชทใน [js_chat.js](js_chat.js) จาก inline `onclick` string เป็น `data-uid` + `openChatWithUserById()` ป้องกัน JS string injection
+  - เพิ่ม `<meta name="referrer" content="strict-origin-when-cross-origin">` และ CSP `object-src 'none'; base-uri 'self';` ใน [index.html](index.html)
+- **PWA Service Worker:** อัปเดต Cache Name เป็น `mhc-smart-school-v3.3.59` พร้อมอัปเดต Query String `?v=3.3.59` ใน `index.html`
+
+---
+
+## [v3.3.58] - 2026-11-27
 ### 🧹 ถอดระบบ LINE OA ที่ไม่ได้ใช้งานออกทั้งหมด (Reduce Attack Surface & Faster Load)
 - **ฝั่ง Frontend:**
   - ลบไฟล์ `js_line_oa.js` และถอดออกจาก [index.html](index.html) และ [sw.js](sw.js) ลดไฟล์ที่ต้องโหลดและแคชลง 1 ไฟล์

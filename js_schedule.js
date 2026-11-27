@@ -2140,13 +2140,15 @@ function savePeriodConfig() {
  * ============================================================ */
 function printClassSchedule() {
   if (!SchedState.classroom) return showToast('warning', 'เลือกห้องเรียนก่อน');
-  const directUrl = `${GAS_URL}?action=printSchedule&classroom=${encodeURIComponent(SchedState.classroom||'')}&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&token=${encodeURIComponent(APP.token||'')}`;
 
   showLoading('กำลังเตรียมเอกสาร...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printSchedule&classroom=${encodeURIComponent(SchedState.classroom||'')}&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, `ตารางเรียน ชั้น ${SchedState.classroom}`, directUrl);
     })
     .withFailureHandler(err => {
@@ -2160,13 +2162,15 @@ function printTeacherSchedule() {
   if (!SchedState.teacher_id) return showToast('warning', 'เลือกครูก่อน');
   const tObj = (SchedState.teachers || []).find(t => t.id === SchedState.teacher_id);
   const tName = tObj ? tObj.name : '';
-  const directUrl = `${GAS_URL}?action=printTeacherSchedule&teacher_id=${encodeURIComponent(SchedState.teacher_id||'')}&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&token=${encodeURIComponent(APP.token||'')}`;
 
   showLoading('กำลังเตรียมเอกสาร...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printTeacherSchedule&teacher_id=${encodeURIComponent(SchedState.teacher_id||'')}&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, `ตารางสอน ${tName}`, directUrl);
     })
     .withFailureHandler(err => {
@@ -2377,13 +2381,15 @@ function clearClassScheduleConfirm() {
 
 function printAllClassSchedules() {
   if (!SchedState.classrooms || SchedState.classrooms.length === 0) return showToast('warning', 'ไม่มีข้อมูลชั้นเรียน');
-  const directUrl = `${GAS_URL}?action=printAllSchedules&type=class&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&token=${encodeURIComponent(APP.token||'')}`;
 
   showLoading('กำลังเตรียมเอกสารทั้งหมด (อาจใช้เวลาสักครู่)...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printAllSchedules&type=class&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, 'พิมพ์ตารางเรียนทุกห้อง', directUrl);
     })
     .withFailureHandler(err => {
@@ -2396,13 +2402,15 @@ function printAllClassSchedules() {
 function printAllTeacherSchedules() {
   if (!SchedState.teachers || SchedState.teachers.length === 0) return showToast('warning', 'ไม่มีข้อมูลครู');
   const ids = SchedState.teachers.map(t => t.id);
-  const directUrl = `${GAS_URL}?action=printAllSchedules&type=teacher&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&token=${encodeURIComponent(APP.token||'')}`;
 
   showLoading('กำลังเตรียมเอกสารทั้งหมด (อาจใช้เวลาสักครู่)...');
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
       if (res.status !== 'success') return showToast('error', res.message);
+      const directUrl = res.print_ticket
+        ? `${GAS_URL}?action=printAllSchedules&type=teacher&academic_year=${encodeURIComponent(SchedState.academic_year||'')}&semester=${encodeURIComponent(SchedState.semester||'1')}&ticket=${encodeURIComponent(res.print_ticket)}`
+        : '';
       openHTMLDocument(res.html, 'พิมพ์ตารางสอนของครูทั้งหมด', directUrl);
     })
     .withFailureHandler(err => {
