@@ -390,8 +390,15 @@ document.addEventListener('DOMContentLoaded', () => {
   applyChartTheme(isDark);
 
   try {
-    if (window.innerWidth > 860 && localStorage.getItem('MHC_SIDEBAR_COLLAPSED') === '1') {
+    // ล้างค่าค้างเดิมจาก localStorage เพื่อไม่ให้เมนูซ้ายหายถาวรเมื่อปิดแท็บแล้วเปิดใหม่
+    localStorage.removeItem('MHC_SIDEBAR_COLLAPSED');
+    if (window.innerWidth > 860 && sessionStorage.getItem('MHC_SIDEBAR_COLLAPSED') === '1') {
       document.body.classList.add('sidebar-collapsed');
+    } else {
+      document.body.classList.remove('sidebar-collapsed');
+    }
+    if (typeof syncDesktopSidebarToggleUI === 'function') {
+      syncDesktopSidebarToggleUI();
     }
   } catch (_) {}
 });
@@ -2101,7 +2108,6 @@ function renderIframe(container, url, title) {
   const uniqueId = 'ext_' + Math.random().toString(36).substring(2, 9);
   const frameId = 'iframe_' + uniqueId;
   const savedZoom = localStorage.getItem('MHC_EXT_ZOOM') || '100';
-  const isSidebarCollapsed = document.body.classList.contains('sidebar-collapsed');
 
   container.innerHTML = `
     <div id="extWrapper_${uniqueId}" class="ext-iframe-wrapper">
@@ -2115,10 +2121,6 @@ function renderIframe(container, url, title) {
               <span class="ext-title" style="font-weight: 700; font-size: 13.5px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 360px;">${safeTitle}</span>
             </div>
           </div>
-          <button type="button" class="btn-ext-tool hide-mobile" onclick="toggleExtSidebar()" title="ซ่อนหรือแสดงเมนูข้าง เพื่อขยายพื้นที่แสดงผลให้กว้างขึ้น">
-            <i class='bx bx-sidebar text-base'></i>
-            <span class="ext-btn-sidebar-label">${isSidebarCollapsed ? 'แสดงเมนู' : 'พับเมนูข้าง'}</span>
-          </button>
         </div>
 
         <div class="ext-iframe-toolbar-right">
@@ -2209,14 +2211,39 @@ window.toggleExtMaximize = function(uniqueId) {
   }
 };
 
-window.toggleExtSidebar = function() {
-  const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
-  try {
-    localStorage.setItem('MHC_SIDEBAR_COLLAPSED', isCollapsed ? '1' : '0');
-  } catch (_) {}
+function syncDesktopSidebarToggleUI() {
+  const isCollapsed = document.body.classList.contains('sidebar-collapsed');
   document.querySelectorAll('.ext-btn-sidebar-label').forEach(el => {
     el.textContent = isCollapsed ? 'แสดงเมนู' : 'พับเมนูข้าง';
   });
+  const btn = document.getElementById('btnDesktopSidebarToggle');
+  const icon = document.getElementById('desktopSidebarToggleIcon');
+  if (btn) {
+    btn.setAttribute('aria-pressed', isCollapsed ? 'true' : 'false');
+    btn.title = isCollapsed
+      ? 'แสดงแถบเมนูด้านข้างกลับมา'
+      : 'พับแถบเมนูด้านข้าง เพื่อขยายพื้นที่แสดงผล';
+  }
+  if (icon) {
+    icon.className = isCollapsed ? 'bx bx-menu' : 'bx bx-sidebar';
+  }
+}
+window.syncDesktopSidebarToggleUI = syncDesktopSidebarToggleUI;
+
+window.toggleExtSidebar = function(forceCollapsed) {
+  let isCollapsed;
+  if (typeof forceCollapsed === 'boolean') {
+    document.body.classList.toggle('sidebar-collapsed', forceCollapsed);
+    isCollapsed = forceCollapsed;
+  } else {
+    isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+  }
+  try {
+    // เก็บเฉพาะใน session ของแท็บนี้ (ถ้าปิดแท็บแล้วเปิดใหม่ เมนูซ้ายจะกลับมาแสดงปกติเสมอ)
+    sessionStorage.setItem('MHC_SIDEBAR_COLLAPSED', isCollapsed ? '1' : '0');
+    localStorage.removeItem('MHC_SIDEBAR_COLLAPSED');
+  } catch (_) {}
+  syncDesktopSidebarToggleUI();
 };
 
 window.setExtIframeZoom = function(val, frameId) {
@@ -2581,7 +2608,6 @@ function renderExtOnesqa(container) {
   const uniqueId = 'onesqa_' + Math.random().toString(36).substring(2, 9);
   const frameId = 'onesqaFrame';
   const savedZoom = localStorage.getItem('MHC_EXT_ZOOM') || '100';
-  const isSidebarCollapsed = document.body.classList.contains('sidebar-collapsed');
 
   container.innerHTML = `
     <div id="extWrapper_${uniqueId}" class="ext-iframe-wrapper">
@@ -2595,10 +2621,6 @@ function renderExtOnesqa(container) {
               <span class="ext-title" style="font-weight: 700; font-size: 13.5px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">ระบบงานประกันคุณภาพภายนอก สมศ. <span class="hide-mobile text-xs font-normal text-emerald-600">(รอบที่ 6)</span></span>
             </div>
           </div>
-          <button type="button" class="btn-ext-tool hide-mobile" onclick="toggleExtSidebar()" title="ซ่อนหรือแสดงเมนูข้าง เพื่อขยายพื้นที่แสดงผลให้กว้างขึ้น">
-            <i class='bx bx-sidebar text-base'></i>
-            <span class="ext-btn-sidebar-label">${isSidebarCollapsed ? 'แสดงเมนู' : 'พับเมนูข้าง'}</span>
-          </button>
         </div>
 
         <div class="ext-iframe-toolbar-right">
