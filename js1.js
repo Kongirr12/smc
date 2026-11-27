@@ -134,87 +134,17 @@ function doLogin() {
     .login(u, p);
 }
 
-function quickFillLogin(role) {
-  const uInp = document.getElementById('loginUsername');
-  const pInp = document.getElementById('loginPassword');
-  if (!uInp || !pInp) return;
-
-  if (role === 'director') {
-    uInp.value = 'director';
-    pInp.value = 'Director@2024';
-    if (typeof showToast === 'function') showToast('info', 'กรอกบัญชี ผอ. นายอธิการ สุขศรี');
-  } else if (role === 'deputy') {
-    uInp.value = 'deputy';
-    pInp.value = 'Deputy@2024';
-    if (typeof showToast === 'function') showToast('info', 'กรอกบัญชี รอง ผอ. นายสันติ อุดคำ');
-  } else if (role === 'admin') {
-    uInp.value = 'admin';
-    pInp.value = 'Admin@2024';
-    if (typeof showToast === 'function') showToast('info', 'กรอกบัญชี ผู้ดูแลระบบ (admin)');
-  } else if (role === 'executive_picker') {
-    Swal.fire({
-      title: '<div class="text-base font-bold flex items-center justify-center gap-2"><i class="bx bx-shield-quarter text-amber-500 text-xl"></i> เลือกบัญชีฝ่ายบริหารสำหรับเข้าสู่ระบบ</div>',
-      html: `
-        <div class="space-y-2 text-left pt-2">
-          <button type="button" onclick="Swal.close(); quickFillLogin('director');" class="w-full p-3 rounded-xl border border-indigo-200 hover:border-indigo-400 bg-indigo-50/70 hover:bg-indigo-100 flex items-center justify-between text-left transition-all cursor-pointer">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
-                ผอ
-              </div>
-              <div>
-                <div class="font-bold text-slate-800 text-sm">ผอ. นายอธิการ สุขศรี</div>
-                <div class="text-xs text-slate-500">ผู้อำนวยการโรงเรียนมหาชัยพิทยาคาร</div>
-              </div>
-            </div>
-            <span class="text-xs font-mono font-bold bg-white text-indigo-700 px-2 py-1 rounded-md border border-indigo-200">director</span>
-          </button>
-
-          <button type="button" onclick="Swal.close(); quickFillLogin('deputy');" class="w-full p-3 rounded-xl border border-purple-200 hover:border-purple-400 bg-purple-50/70 hover:bg-purple-100 flex items-center justify-between text-left transition-all cursor-pointer">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
-                รอง
-              </div>
-              <div>
-                <div class="font-bold text-slate-800 text-sm">รอง ผอ. นายสันติ อุดคำ</div>
-                <div class="text-xs text-slate-500">รองผู้อำนวยการโรงเรียน</div>
-              </div>
-            </div>
-            <span class="text-xs font-mono font-bold bg-white text-purple-700 px-2 py-1 rounded-md border border-purple-200">deputy</span>
-          </button>
-
-          <button type="button" onclick="Swal.close(); quickFillLogin('admin');" class="w-full p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition-all cursor-pointer">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
-                <i class='bx bx-cog text-lg'></i>
-              </div>
-              <div>
-                <div class="font-bold text-slate-800 text-sm">ผู้ดูแลระบบ (Admin)</div>
-                <div class="text-xs text-slate-500">จัดการข้อมูลและโครงสร้างระบบ</div>
-              </div>
-            </div>
-            <span class="text-xs font-mono font-bold bg-white text-slate-700 px-2 py-1 rounded-md border border-slate-200">admin</span>
-          </button>
-        </div>
-      `,
-      showConfirmButton: false,
-      showCloseButton: true
-    });
-  }
-}
-
 function forgotPassword() {
   Swal.fire({
     icon: 'info',
-    title: 'ข้อมูลบัญชีและการเข้าสู่ระบบ',
+    title: 'ลืมรหัสผ่าน / ปัญหาการเข้าสู่ระบบ',
     html: `
       <div class="text-left text-sm space-y-2 text-slate-700">
-        <div><b>บัญชีมาตรฐานฝ่ายบริหาร:</b></div>
-        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1.5 font-mono text-xs">
-          <div>• <b>ผอ. นายอธิการ สุขศรี:</b> director / Director@2024</div>
-          <div>• <b>รอง ผอ. นายสันติ อุดคำ:</b> deputy / Deputy@2024</div>
-          <div>• <b>ผู้ดูแลระบบ:</b> admin / Admin@2024</div>
+        <div>เพื่อความปลอดภัยของข้อมูลสถานศึกษา ระบบไม่แสดงรหัสผ่านบนหน้าเว็บไซต์สาธารณะ</div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div>• หากลืมรหัสผ่าน กรุณาติดต่อ <b>ผู้ดูแลระบบโรงเรียนมหาชัยพิทยาคาร</b> เพื่อทำการรีเซ็ตรหัสผ่านผ่านเมนู <b>"จัดการผู้ใช้งาน"</b></div>
+          <div>• หลังได้รับรหัสผ่านใหม่ แนะนำให้เปลี่ยนรหัสผ่านส่วนตัวทันทีที่ไอคอนโปรไฟล์มุมขวาบน</div>
         </div>
-        <div class="text-xs text-slate-500 pt-1">* หากเปลี่ยนรหัสผ่านแล้วลืม สามารถติดต่อผู้ดูแลระบบเพื่อรีเซ็ตได้ที่เมนู "จัดการผู้ใช้งาน"</div>
       </div>
     `,
     confirmButtonText: 'รับทราบ'
@@ -2001,7 +1931,7 @@ function sendToGAS(base64, fileName, mimeType, category, resolve, reject) {
       else reject(new Error(res.message || 'อัพโหลดไม่สำเร็จ'));
     })
     .withFailureHandler(err => reject(err))
-    .uploadFile(base64, fileName, mimeType, category);
+    .uploadFile(base64, fileName, mimeType, category, (window.APP && APP.token) || '');
 }
 
 /**

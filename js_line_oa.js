@@ -304,6 +304,7 @@ if (typeof _origRenderDashboard === 'function') {
       appendLineBadge(Boolean(APP.dashboardData.config.line_oa_connected));
       return;
     }
+    if (!window.APP || !['admin', 'director', 'deputy'].includes(APP.role)) return;
     setTimeout(() => {
       google.script.run
         .withSuccessHandler(res => {

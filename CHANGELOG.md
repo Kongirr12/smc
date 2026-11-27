@@ -3,7 +3,23 @@
 รายการบันทึกการปรับปรุง พัฒนาฟีเจอร์ และแก้ไขปัญหาของระบบ **MHC Smart School**  
 สำหรับรายละเอียดเชิงลึกของแต่ละเวอร์ชัน สามารถอ่านได้ในโฟลเดอร์ [`version_history/`](./version_history/README.md)
 
-## [v3.3.56] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+## [v3.3.57] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+### 🔐 ยกระดับความปลอดภัยระยะที่ 1 (Phase 1 Security Hardening — ไม่กระทบข้อมูลเดิมใน Sheets)
+- **ปิดการเปิดเผยรหัสผ่านบนหน้าเว็บสาธารณะและลบรหัสผ่านสำรองแบบ Hardcode:**
+  - ลบปุ่มกรอกรหัสผ่านผู้บริหารอัตโนมัติ (`quickFillLogin`) ออกจากหน้าล็อกอิน ([index.html](index.html), [js1.js](js1.js))
+  - ลบรหัสผ่านเริ่มต้นของ Admin / ผอ. / รอง ผอ. ออกจากป๊อปอัป "ลืมรหัสผ่าน?" ([js1.js](js1.js)) และคู่มือการใช้งาน ([js_manual.js](js_manual.js))
+  - ลบเงื่อนไขรหัสผ่านสำรองแบบ Hardcode ใน `login()` ของ `code.gs` เพื่อให้ระบบตรวจรหัสผ่านจากค่าจริงในชีต `Users` เท่านั้น (ไม่เขียนทับรหัสที่ผู้ใช้เปลี่ยนแล้วกลับเป็นค่าเริ่มต้น)
+- **ล็อก `doPost()` ด้วย Strict API Whitelist (ปิดการเรียกฟังก์ชันภายในโดยตรงและลบ `eval`):**
+  - แทนที่การเรียก `globalThis[action]` / `eval(action)` ใน `doPost()` ด้วย `ALLOWED_POST_ACTIONS` Whitelist เพื่อป้องกันบุคคลภายนอกเรียกฟังก์ชันภายใน (`readJsonSheet_`, `writeJsonSheet_`, `deleteJsonById_`, `saveConfig` ฯลฯ) โดยตรง
+- **ปิดการรั่วไหลของ `line_channel_token` และบังคับตรวจสิทธิ์ครบทุกจุดเสี่ยง:**
+  - เพิ่ม `getPublicConfig_()` ส่งเฉพาะข้อมูลสาธารณะของโรงเรียน (ไม่ส่ง `line_channel_token`, `folder_id`, `email_list`)
+  - ตัด `line_channel_token` ออกจาก `getSystemSettings()` และยกระดับ `getLineSettings()` ให้ตรวจสอบสิทธิ์ระดับผู้บริหาร/แอดมิน (`_requireAdmin_`)
+  - บังคับตรวจสิทธิ์ `_requireAuth_` ใน `uploadFile()` (พร้อมจำกัดขนาดและบล็อกไฟล์ HTML/JS/SVG), `deleteFile()`, `saveTemporaryPrintDoc()` (พร้อมใช้ UUID เต็ม 36 ตัวอักษร), และทุกจุดพิมพ์เอกสารใน `doGet()` ก่อนอ่านข้อมูลใด ๆ จากชีต
+- **PWA Service Worker:** อัปเดต Cache Name เป็น `mhc-smart-school-v3.3.57` พร้อมอัปเดต Query String `?v=3.3.57` ใน `index.html`
+
+---
+
+## [v3.3.56] - 2026-11-27
 ### 🧭 ย้ายปุ่ม "พับเมนูข้าง / แสดงเมนู" ขึ้นแถบด้านบนข้างแถบเวลา และแก้บัคเมนูซ้ายหายถาวร
 - **ย้ายปุ่ม "พับเมนูข้าง" ขึ้นไปไว้บน Topbar ข้างแถบนาฬิกา (`#btnDesktopSidebarToggle`):**
   - สามารถกดพับ/ขยายแถบเมนูด้านซ้ายได้จาก **ทุกหน้าในระบบ** (ไม่จำกัดเฉพาะหน้าระบบภายนอกอีกต่อไป) และลดความซ้ำซ้อนบนแถบเครื่องมือของหน้าต่าง Iframe
