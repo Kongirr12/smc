@@ -3187,7 +3187,9 @@ function loadAttendanceReport() {
         res: res,
         scope: scope,
         classroom: classroom,
-        rptType: rptType
+        rptType: rptType,
+        semester: params.semester || '',
+        academic_year: params.academic_year || ''
       };
       renderAttendanceReportData(res);
     })
@@ -4364,8 +4366,8 @@ function printAttendanceReport() {
 
   const mOpt = document.getElementById('rptMonth');
   const mLabel = mOpt?.options[mOpt.selectedIndex]?.text || '';
-  const sem = res.semester || '1';
-  const ay = res.academic_year || '2569';
+  const sem = res.semester || AttendanceState.reportLastData?.semester || document.getElementById('rptSemester')?.value || '1';
+  const ay = res.academic_year || AttendanceState.reportLastData?.academic_year || APP.dashboardData?.config?.academic_year || '2569';
 
   const schoolLogoUrl = (typeof window !== 'undefined' && window.OFFICIAL_SCHOOL_LOGO_DATA_URL)
     || (typeof APP !== 'undefined' && APP.dashboardData?.config?.school_logo) 
@@ -4914,8 +4916,8 @@ function exportReportCSV() {
 
   const mOpt = document.getElementById('rptMonth');
   const mLabel = mOpt?.options[mOpt.selectedIndex]?.text || '';
-  const sem = res.semester || '1';
-  const ay = res.academic_year || '2569';
+  const sem = res.semester || AttendanceState.reportLastData?.semester || document.getElementById('rptSemester')?.value || '1';
+  const ay = res.academic_year || AttendanceState.reportLastData?.academic_year || APP.dashboardData?.config?.academic_year || '2569';
   const roomTag = activeRoom ? ('_' + activeRoom) : (classroom ? ('_' + classroom) : '_ภาพรวม');
 
   let headers = [];

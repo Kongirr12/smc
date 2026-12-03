@@ -3,7 +3,16 @@
 รายการบันทึกการปรับปรุง พัฒนาฟีเจอร์ และแก้ไขปัญหาของระบบ **MHC Smart School**  
 สำหรับรายละเอียดเชิงลึกของแต่ละเวอร์ชัน สามารถอ่านได้ในโฟลเดอร์ [`version_history/`](./version_history/README.md)
 
-## [v3.3.59] - 2026-11-27 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+## [v3.3.60] - 2026-12-03 (เวอร์ชันพัฒนาล่าสุด / Latest Production Release)
+### 🖨️ แก้ไขหัวเอกสารพิมพ์และไฟล์ CSV รายงานการเข้าเรียนตลอดภาคเรียนให้ตรงภาคเรียนที่เลือก
+- **แก้ไขบัคหัวเอกสารแสดงเป็น "ภาคเรียนที่ 1" เมื่อเลือก "ภาคเรียนที่ 2":**
+  - ใน [js2.js](js2.js) เก็บค่า `semester` และ `academic_year` ที่เลือกไว้ใน `AttendanceState.reportLastData` และใช้เป็นค่าอ้างอิงในฟังก์ชันพิมพ์รายงาน (`printAttendanceReport`) และส่งออก CSV (`exportAttendanceReportCSV`) ร่วมกับค่าจาก `#rptSemester` แทนการตกกลับไปเป็น `'1'`
+  - ไม่มีการแก้ไข `code.gs`, ข้อมูล หรือส่วนอื่นของระบบ
+- **PWA Service Worker:** อัปเดต Cache Name เป็น `mhc-smart-school-v3.3.60` พร้อมอัปเดต Query String `?v=3.3.60` ใน `index.html`
+
+---
+
+## [v3.3.59] - 2026-11-27
 ### 🛡️ ยกระดับความปลอดภัยระยะที่ 2 (Phase 2 Defense-in-Depth — ไม่กระทบข้อมูลเดิมใน Sheets)
 - **คุมสิทธิ์ RBAC ฝั่ง Backend รายโมดูล (`_requireModuleEdit_` ใน `code.gs`):**
   - ล็อกสิทธิ์การแก้ไขข้อมูลบุคลากร (`savePersonnel`, `importPersonnelCSV`, `syncPersonnelWithUsers`) เฉพาะผู้บริหาร/แอดมิน (`admin`, `director`, `deputy`)
